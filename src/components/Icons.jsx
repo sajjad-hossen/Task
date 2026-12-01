@@ -37,3 +37,11 @@ export const CheckIcon = () => (
     <path d="M20 6 9 17l-5-5" />
   </svg>
 );
+
+export const DownloadIcon = () => (
+  <svg {...base}>
+    <path d="M12 3v12" />
+    <path d="m7 10 5 5 5-5" />
+    <path d="M5 21h14" />
+  </svg>
+);
