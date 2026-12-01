@@ -2,18 +2,17 @@ import { useMemo, useRef, useState } from 'react';
 import EntryForm from './components/EntryForm.jsx';
 import Filters from './components/Filters.jsx';
 import DayGroup from './components/DayGroup.jsx';
+import DownloadMenu from './components/DownloadMenu.jsx';
 import { useLocalStorage } from './hooks/useLocalStorage.js';
-import { TYPES, TYPE_KEYS, countByType } from './constants.js';
+import { TYPES, TYPE_KEYS, byTypeThenTime, countByType } from './constants.js';
 import { toDateKey } from './utils/date.js';
+import { saveBlob } from './utils/download.js';
 
 const STORAGE_KEY = 'task-tracker.entries.v1';
 const DEFAULT_FILTERS = { q: '', type: 'all', from: '', to: '' };
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-
-const byTypeThenTime = (a, b) =>
-  TYPE_KEYS.indexOf(a.type) - TYPE_KEYS.indexOf(b.type) || (a.createdAt ?? 0) - (b.createdAt ?? 0);
 
 function isValidEntry(x) {
   return (
@@ -84,12 +83,7 @@ export default function App() {
 
   function exportData() {
     const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `work-log-${toDateKey()}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveBlob(blob, `work-log-${toDateKey()}.json`);
   }
 
   async function importData(e) {
@@ -130,13 +124,25 @@ export default function App() {
           <p>Features shipped, bugs fixed and R&amp;D, tracked day by day.</p>
         </div>
         <div className="header-actions">
-          <button type="button" className="btn" onClick={exportData} disabled={!entries.length}>
+          <button
+            type="button"
+            className="btn"
+            onClick={exportData}
+            disabled={!entries.length}
+            title="Back up all entries as a JSON file"
+          >
             Export
           </button>
-          <button type="button" className="btn" onClick={() => importRef.current?.click()}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => importRef.current?.click()}
+            title="Restore entries from a JSON backup"
+          >
             Import
           </button>
           <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={importData} />
+          <DownloadMenu entries={entries} filtersActive={filtersActive} />
         </div>
       </header>
 

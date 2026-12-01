@@ -30,3 +30,18 @@ export function relativeLabel(key) {
   if (key === toDateKey(yesterday)) return 'Yesterday';
   return '';
 }
+
+// The date key `n` days before today (0 = today).
+export function daysAgoKey(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return toDateKey(d);
+}
+
+export function formatShort(key, locale) {
+  return parseDateKey(key).toLocaleDateString(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
